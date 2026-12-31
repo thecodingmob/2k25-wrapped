@@ -1,0 +1,1 @@
+{"cleanUrls":true,"outputDirectory":"public","rewrites":[{"destination":"/index.html","source":"/u/:slug"},{"destination":"/index.html","source":"/vs/:a/:b"}]}
