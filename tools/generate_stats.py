@@ -21,25 +21,34 @@ def read_export(path):
             return z.read(names[0]).decode("utf-8", errors="replace")
     return p.read_text(encoding="utf-8", errors="replace")
 
-def parse_date(a,b,y,h,mi,sec,ampm):
+def parse_date(a,b,y,h,mi,sec,ampm,mdy=False):
     y=int(y); y += 2000 if y < 100 else 0
     h=int(h)
     if ampm:
         if ampm.lower()=="pm" and h<12: h+=12
         if ampm.lower()=="am" and h==12: h=0
-    # WhatsApp Nigerian exports are DD/MM/YYYY. Swap only if impossible.
-    d,m=int(a),int(b)
+    # Date order is detected per export in parse(): DD/MM or MM/DD.
+    if mdy: m,d=int(a),int(b)
+    else: d,m=int(a),int(b)
     if m>12 and d<=12: d,m=m,d
     try: return dt.datetime(y,m,d,h,int(mi),int(sec or 0))
     except ValueError: return None
 
 def parse(text):
+    text=text.replace("\u202f"," ").replace("\xa0"," ")
+    # Detect MM/DD vs DD/MM: a second field over 12 means month-first.
+    mdy=False
+    for raw in text.splitlines():
+        m=ANDROID.match(raw.strip("\ufeff")) or IOS.match(raw.strip("\ufeff"))
+        if m:
+            if int(m.group(2))>12: mdy=True; break
+            if int(m.group(1))>12: break
     msgs=[]; cur=None
-    for raw in text.replace("\u202f"," ").replace("\xa0"," ").splitlines():
+    for raw in text.splitlines():
         line=raw.strip("\ufeff")
         m=ANDROID.match(line) or IOS.match(line)
         if m:
-            when=parse_date(*m.groups()[:7]); rest=m.group(8)
+            when=parse_date(*m.groups()[:7],mdy=mdy); rest=m.group(8)
             if when and ": " in rest:
                 sender, body = rest.split(": ",1)
                 cur={"when":when,"sender":sender.strip(),"body":body.strip()}
@@ -68,13 +77,13 @@ def kind(body):
     return "text"
 
 def build(msgs, group):
-    msgs=[m for m in msgs if m["sender"].lower() not in {"you","whatsapp"} and not any(h in m["body"].lower() for h in SYSTEM_HINTS)]
+    msgs=[m for m in msgs if m["sender"].lower() not in {"you","whatsapp"} and "changed the group" not in m["sender"].lower() and "changed the subject" not in m["sender"].lower() and not any(h in m["body"].lower() for h in SYSTEM_HINTS)]
     msgs.sort(key=lambda m:m["when"])
     members={}
     words=collections.Counter(); emojis=collections.Counter(); months=collections.Counter(); days=collections.Counter(); hours=[0]*24; weekdays=collections.Counter()
     totals=collections.Counter()
     for m in msgs:
-        name=mask(m["sender"]); when=m["when"]; body=m["body"]; k=kind(body); totals[k]+=1
+        name=mask(m["sender"].strip().lstrip("~").strip()); when=m["when"]; body=m["body"]; k=kind(body); totals[k]+=1
         if "http://" in body or "https://" in body or "www." in body: totals["links"]+=1
         months[when.strftime("%Y-%m")]+=1; days[when.date().isoformat()]+=1; hours[when.hour]+=1; weekdays[when.strftime("%A")]+=1
         p=members.setdefault(name,{"name":name,"count":0,"media":0,"stickers":0,"voice":0,"deleted":0,"links":0,"night":0,"words":0,"activeDaysSet":set(),"hours":[0]*24,"first":when.date().isoformat(),"last":when.date().isoformat(),"emoji":collections.Counter(),"wordCounts":collections.Counter()})
