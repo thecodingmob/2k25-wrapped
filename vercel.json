@@ -1,1 +1,43 @@
-{"cleanUrls":true,"outputDirectory":"public","rewrites":[{"destination":"/","source":"/u/:slug"},{"destination":"/","source":"/vs/:a/:b"}]}
+{
+  "cleanUrls": true,
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "destination": "/",
+      "source": "/u/:slug"
+    },
+    {
+      "destination": "/",
+      "source": "/vs/:a/:b"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/og.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/stats.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
