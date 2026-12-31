@@ -37,10 +37,10 @@ input,select{width:100%;border:0;border-radius:16px;padding:16px;font:900 16px s
 .small{font-size:13px;font-weight:700;opacity:.85;line-height:1.45;margin-top:14px}.gen{position:absolute;left:18px;bottom:20px;z-index:35;color:#fff;font-weight:900;font-size:12px;text-decoration:none;background:#0005;padding:9px 12px;border-radius:99px}
 @media(max-height:650px){.slide{padding-top:50px}h2{font-size:42px}.big{font-size:64px}}
 @media(prefers-reduced-motion:reduce){.slide{transition:none}#bars .cur b{animation:none;width:100%}}
-</style></head><body><main id="app"><div id="bars"></div><div id="brand">2k25 WRAPPED</div><section id="slides"><div class="slide on" style="background:#5b00d6"><p class="k">Loading the gist</p><h1>Wrapped</h1><p class="sub">Counting every message...</p></div></section><button class="nav l" aria-label="Previous"></button><button class="nav r" aria-label="Next"></button><a class="gen" href="/generator.html">Make yours</a><div id="paused">⏸ PAUSED</div><div id="hint">Hold to pause · Tap / swipe →</div></main>
+</style></head><body><main id="app"><div id="bars"></div><div id="brand">2k25 WRAPPED</div><section id="slides"><div class="slide on" style="background:#5b00d6"><p class="k">2k25</p><h1>Wrapped<br>2026</h1><p class="sub">The group chat saw everything. Now we count it.</p><div class="bubble">No hiding place 😂</div></div></section><button class="nav l" aria-label="Previous"></button><button class="nav r" aria-label="Next"></button><a class="gen" href="/generator.html">Make yours</a><div id="paused">⏸ PAUSED</div><div id="hint">Hold to pause · Tap / swipe →</div></main>
 <script>
 const $=s=>document.querySelector(s), fmt=n=>Number(n||0).toLocaleString('en-NG');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hour=h=>{h=+h;return h===0?'12am':h<12?h+'am':h===12?'12pm':(h-12)+'pm'};
 const monthName=s=>new Date(s+'-02T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 const dateName=s=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
@@ -77,16 +77,16 @@ function build(){
  document.querySelectorAll('.slide').forEach((el,i)=>{const icons=['✨','💬','🔥','👀','🌙','🏆','📈','🗣️','😂','📸','🦉','🎁','🧠','🏅','🔎','⚔️','🎉'];for(let j=0;j<3;j++){const f=document.createElement('span');f.className='floaty';f.textContent=icons[(i+j)%icons.length];f.style.cssText=`left:${8+((i*17+j*23)%84)}%;top:${10+((i*13+j*19)%76)}%;font-size:${22+((i+j)%4)*10}px;animation-delay:${j*.35}s`;el.appendChild(f)}});
  $('#bars').innerHTML=slides.map(()=>'<i><b></b></i>').join('');
  wire(); go(0);
- const slug=location.pathname.match(/^\/u\/([^/]+)/)?.[1];
+ const slugMatch=location.pathname.match(/^\/u\/([^/]+)/);const slug=slugMatch?slugMatch[1]:null;
  if(slug){const p=D.membersList.find(x=>x.slug===decodeURIComponent(slug)); if(p){go(14); showPerson(p)}}
 }
 function animateCounts(slideEl){slideEl.querySelectorAll('[data-count]').forEach(el=>{const target=+el.dataset.count,t0=performance.now();const tick=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=fmt(Math.round(target*(1-Math.pow(1-p,3))));if(p<1&&!paused)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
-function schedule(){cancelAnimationFrame(raf);clearTimeout(timer);const all=[...document.querySelectorAll('.slide')];if(paused||cur>=all.length-1||all[cur].classList.contains('personal'))return;started=performance.now();const step=t=>{if(paused)return;const used=elapsed+(t-started);const bar=$('#bars').children[cur]?.querySelector('b');if(bar)bar.style.width=Math.min(100,used/SLIDE_MS*100)+'%';if(used>=SLIDE_MS){go(cur+1);return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function schedule(){cancelAnimationFrame(raf);clearTimeout(timer);const all=[...document.querySelectorAll('.slide')];if(paused||cur>=all.length-1||all[cur].classList.contains('personal'))return;started=performance.now();const step=t=>{if(paused)return;const used=elapsed+(t-started);const barEl=$('#bars').children[cur];const bar=barEl?barEl.querySelector('b'):null;if(bar)bar.style.width=Math.min(100,used/SLIDE_MS*100)+'%';if(used>=SLIDE_MS){go(cur+1);return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function setPaused(v){if(paused===v)return;paused=v;document.body.classList.toggle('paused',v);if(v){elapsed+=performance.now()-started;cancelAnimationFrame(raf);clearTimeout(timer)}else{schedule();animateCounts(document.querySelectorAll('.slide')[cur])}}
 function go(n){const all=[...document.querySelectorAll('.slide')];cur=Math.max(0,Math.min(all.length-1,n));elapsed=0;paused=false;document.body.classList.remove('paused');all.forEach((s,i)=>s.classList.toggle('on',i===cur));[...$('#bars').children].forEach((b,i)=>{b.className=i<cur?'done':i===cur?'cur':'';const fill=b.querySelector('b');if(fill)fill.style.width=i<cur?'100%':'0'});document.body.classList.toggle('personal',all[cur].classList.contains('personal'));animateCounts(all[cur]);schedule()}
 function showPerson(p){history.replaceState(null,'','/u/'+p.slug);const url=location.origin+'/u/'+p.slug;const text=`I ranked #${p.rank} in 2k25 Wrapped with ${fmt(p.count)} messages 🔥 Check yours: ${url}`;
  $('#out').innerHTML=personCard(p)+`<div class="sharegrid"><a target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a><a target="_blank" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}">Post on X</a><button id="copy">Copy link</button><button id="download">Download card</button></div>`;
- $('#copy').onclick=async e=>{await navigator.clipboard.writeText(url);e.target.textContent='Copied ✓'};
+ $('#copy').onclick=function(e){var done=function(){e.target.textContent='Copied ✓'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('Copy your link',url)})}else{prompt('Copy your link',url)}};
  $('#download').onclick=()=>downloadCard(p);
 }
 function downloadCard(p){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#5b00d6';x.fillRect(0,0,1080,1350);x.fillStyle='#ff2e88';x.beginPath();x.arc(930,120,300,0,7);x.fill();x.fillStyle='#fff';x.font='900 42px system-ui,sans-serif';x.fillText('2K25 WRAPPED 2026',72,110);x.font='700 92px system-ui,sans-serif';wrap(x,p.name,72,250,900,96,3);x.font='900 54px system-ui,sans-serif';x.fillText(`#${p.rank} · ${fmt(p.count)} messages`,72,650);x.font='700 42px system-ui,sans-serif';x.fillText(`${fmt(p.activeDays)} active days`,72,750);x.fillText(`${fmt(p.media)} media sent`,72,830);x.fillText(`Peak hour: ${hour(p.peakHour)}`,72,910);x.font='900 38px system-ui,sans-serif';x.fillText(location.host+'/u/'+p.slug,72,1240);const a=document.createElement('a');a.download=p.slug+'-wrapped.png';a.href=c.toDataURL('image/png');a.click()}
@@ -95,9 +95,12 @@ function wire(){
  $('.nav.r').onclick=()=>{if(!suppressClick)go(cur+1)};$('.nav.l').onclick=()=>{if(!suppressClick)go(cur-1)};
  const app=$('#app');let downAt=0,downX=0,downY=0;
  app.addEventListener('pointerdown',e=>{if(e.target.closest('input,select,a,#suggest,.sharegrid,#compareBtn'))return;downAt=Date.now();downX=e.clientX;downY=e.clientY;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{suppressClick=true;setPaused(true)},220)});
- const release=e=>{clearTimeout(holdTimer);if(paused){setPaused(false);setTimeout(()=>suppressClick=false,80)}};
+ const release=e=>{clearTimeout(holdTimer);if(paused){setPaused(false);setTimeout(()=>suppressClick=false,400)}};
  addEventListener('pointerup',release,true);addEventListener('pointercancel',release,true);
  app.addEventListener('contextmenu',e=>e.preventDefault());
+ app.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('input,select,a,#suggest,.sharegrid,#compareBtn'))return;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{suppressClick=true;setPaused(true)},220)},{passive:true});
+ app.addEventListener('touchend',()=>{clearTimeout(holdTimer);if(paused){setPaused(false);setTimeout(()=>suppressClick=false,400)}},{passive:true});
+ app.addEventListener('touchmove',()=>{if(!paused)clearTimeout(holdTimer)},{passive:true});
  let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>55&&!paused)go(cur+(dx<0?1:-1))},{passive:true});
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
  const q=$('#q');q.oninput=()=>{const v=q.value.trim().toLowerCase();if(!v){$('#suggest').innerHTML='';return}const hits=D.membersList.filter(p=>p.name.toLowerCase().includes(v)).slice(0,8);$('#suggest').innerHTML='<div>'+hits.map(p=>`<button data-slug="${p.slug}"><span>${esc(p.name)}</span><span>#${p.rank}</span></button>`).join('')+'</div>';document.querySelectorAll('#suggest button').forEach(b=>b.onclick=()=>{const p=D.membersList.find(x=>x.slug===b.dataset.slug);q.value=p.name;$('#suggest').innerHTML='';showPerson(p)})};
