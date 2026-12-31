@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2k25 Wrapped 2026</title><meta name="description" content="Our group chat, wrapped. Messages, rankings, peak days, words, emojis and awards.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="2k25 Wrapped 2026"><meta property="og:title" content="2k25 Wrapped 2026"><meta property="og:description" content="1,752 messages · 31 members · 26 active days. Check your rank in the 2k25 group recap."><meta property="og:url" content="https://wrapped.goodness.cv/"><meta property="og:image" content="https://wrapped.goodness.cv/og.png?v=2"><meta property="og:image:secure_url" content="https://wrapped.goodness.cv/og.png?v=2"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="2k25 Wrapped 2026 recap card"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2k25 Wrapped 2026"><meta name="twitter:description" content="1,752 messages · 31 members · 26 active days. Check your rank."><meta name="twitter:image" content="https://wrapped.goodness.cv/og.png?v=2"><meta name="theme-color" content="#160033">
+<meta property="og:type" content="website"><meta property="og:site_name" content="2k25 Wrapped 2026"><meta property="og:title" content="2k25 Wrapped 2026"><meta property="og:description" content="1,752 messages · 42 members · 31 active · 26 active days. Check your rank in the 2k25 group recap."><meta property="og:url" content="https://wrapped.goodness.cv/"><meta property="og:image" content="https://wrapped.goodness.cv/og.png?v=2"><meta property="og:image:secure_url" content="https://wrapped.goodness.cv/og.png?v=2"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="2k25 Wrapped 2026 recap card"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2k25 Wrapped 2026"><meta name="twitter:description" content="1,752 messages · 42 members · 31 active · 26 active days. Check your rank."><meta name="twitter:image" content="https://wrapped.goodness.cv/og.png?v=2"><meta name="theme-color" content="#160033">
 
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#160033;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -56,7 +56,7 @@ function build(){
  const quiet=D.membersList.filter(p=>p.count<=5).length, top3Share=Math.round(D.top.slice(0,3).reduce((a,p)=>a+p.count,0)/D.total*100);
  const slides=[
   slide(colors[0],`<p class="k">${esc(D.group)}</p><h1>Wrapped<br>2026</h1><p class="sub">The group chat saw everything. Now we count it.</p><div class="bubble">No hiding place 😂</div>`),
-  slide(colors[1],`<p class="k">Total messages</p><div class="big" data-count="${D.total}">0</div><p class="sub">From ${fmt(D.members)} members across ${fmt(D.activeDays)} active days.</p><div class="factgrid"><div class="fact"><span>${fmt(avgDay)}</span>messages per active day</div><div class="fact"><span>${top3Share}%</span>came from the top 3 talkers</div></div><p class="small">${dateName(D.start)} to ${dateName(D.end)}</p>`),
+  slide(colors[1],`<p class="k">Total messages</p><div class="big" data-count="${D.total}">0</div><p class="sub">From ${fmt(D.activeMembers||D.members)} active members in a ${fmt(D.groupMembers||D.members)}-member group, across ${fmt(D.activeDays)} active days.</p><div class="factgrid"><div class="fact"><span>${fmt(avgDay)}</span>messages per active day</div><div class="fact"><span>${top3Share}%</span>came from the top 3 talkers</div></div><p class="small">${dateName(D.start)} to ${dateName(D.end)}</p>`),
   slide(colors[2],`<p class="k">The loudest month</p><h2>${monthName(D.peakMonth[0])}</h2><div class="big" data-count="${D.peakMonth[1]}">0</div><p class="sub">messages in one month. Una no rest.</p><div class="bars2">${D.months.map(x=>`<i style="height:${Math.max(5,x[1]/maxMonth*100)}%"></i>`).join('')}</div><div class="labels">${D.months.map(x=>`<span>${x[0].slice(5)}</span>`).join('')}</div>`),
   slide(colors[3],`<p class="k">Peak day</p><h2>${dateName(D.peakDay[0])}</h2><div class="big" data-count="${D.peakDay[1]}">0</div><p class="sub">messages that day. Something definitely happened.</p><div class="bubble me">Check the chat history 👀</div>`),
   slide(colors[4],`<p class="k">Group clock</p><div class="big">${hour(D.peakHour[0])}</div><p class="sub">was the busiest hour, with ${fmt(D.peakHour[1])} messages.</p><div class="factgrid"><div class="fact"><span>${esc(D.weekdays[0][0].slice(0,3))}</span>loudest weekday · ${fmt(D.weekdays[0][1])}</div><div class="fact"><span>${hour(D.nightOwls[0].peakHour)}</span>${esc(D.nightOwls[0].name)}'s peak hour</div></div>`),
@@ -117,7 +117,7 @@ D={
   "year": 2026,
   "generatedAt": "2026-12-31T13:55:00.871664+00:00",
   "total": 1752,
-  "members": 31,
+  "members": 31, "groupMembers": 42, "activeMembers": 31,
   "activeDays": 26,
   "start": "2026-10-14",
   "end": "2026-12-28",
